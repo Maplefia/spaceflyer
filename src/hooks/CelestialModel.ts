@@ -1,6 +1,6 @@
-import { BaseReady } from "./BaseReady"
+import { BaseModel } from "./BaseModel"
 
-export interface CelestialReadyState {
+export interface CelestialModelState {
     Sun: boolean,
     Mercury: boolean,
     Venus: boolean,
@@ -14,8 +14,8 @@ export interface CelestialReadyState {
     SaturnRings: boolean,
 }
 
-export class CelestialReady extends BaseReady<CelestialReadyState> {
-    private static instance: CelestialReady | null = null;
+export class CelestialModel extends BaseModel<CelestialModelState> {
+    private static instance: CelestialModel | null = null;
 
     private constructor() {
         super({
@@ -34,14 +34,14 @@ export class CelestialReady extends BaseReady<CelestialReadyState> {
         })
     }
 
-    public static getInstance(): CelestialReady {
-        if(!CelestialReady.instance) {
-            CelestialReady.instance = new CelestialReady()
+    public static getInstance(): CelestialModel {
+        if(!CelestialModel.instance) {
+            CelestialModel.instance = new CelestialModel()
         }
-        return CelestialReady.instance
+        return CelestialModel.instance
     }
 
-    public setBodyReady(body: keyof CelestialReadyState) {
+    public setBodyModel(body: keyof CelestialModelState) {
         const currentState = this.getState()
         console.log("Set " +  body + "to true" )
 
@@ -50,4 +50,4 @@ export class CelestialReady extends BaseReady<CelestialReadyState> {
     
 }
 
-export default CelestialReady.getInstance()
+export default CelestialModel.getInstance()

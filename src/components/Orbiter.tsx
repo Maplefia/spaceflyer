@@ -1,14 +1,25 @@
-import { RapierRigidBody, RigidBody, BallCollider } from "@react-three/rapier";
+import { RapierRigidBody, RigidBody, BallCollider, CylinderCollider } from "@react-three/rapier";
 import { useRef, type RefObject } from "react";
 import { Vector3, ArrowHelper, type BufferGeometry, type MeshStandardMaterial } from "three";
 import { SCALE_CONSTS } from "../constants";
 import { useFrame,  } from "@react-three/fiber";
-import { useReady } from "../hooks/useReady";
-import CelestialReady, {type CelestialReadyState} from "../hooks/CelestialReady";
+import { useModel } from "../hooks/useModel";
+import CelestialModel, {type CelestialModelState} from "../hooks/CelestialModel";
 
-type OrbiterTypes = {
-    geometry: BufferGeometry,
-    material: MeshStandardMaterial,
+type SaturnProps = {
+  isSaturn: true;
+  geometry: [BufferGeometry, BufferGeometry];
+  material: [MeshStandardMaterial, MeshStandardMaterial];
+};
+
+type NormalProps = {
+  isSaturn?: false;
+  geometry: BufferGeometry;
+  material: MeshStandardMaterial;
+};
+
+
+type BaseProps = {
     axis: [x: number, y: number, z: number],
     distanceAU: number,
     attractor: RefObject<RapierRigidBody | null>,
@@ -19,25 +30,30 @@ type OrbiterTypes = {
     colliderRadius?: number,
     /** Optional multiplier to tune tangential speed per-body */
     speedMultiplier?: number,
-    name: keyof CelestialReadyState 
-    attractorName: keyof CelestialReadyState,
+    name: keyof CelestialModelState 
+    attractorName: keyof CelestialModelState,
     rotationAxis: Vector3
     rotationSpeed: number
 }
 
-export default function Orbiter({geometry, material, axis, distanceAU, attractor, orbitalPeriod, mass, scale=1, colliderRadius=5, speedMultiplier=1, attractorName, name, ref=null, rotationAxis, rotationSpeed}: OrbiterTypes) {
+type OrbiterTypes = BaseProps & (SaturnProps | NormalProps)
+
+
+export default function Orbiter(props: OrbiterTypes) {
+    const {axis, distanceAU, attractor, orbitalPeriod, mass, scale=1, colliderRadius=5, speedMultiplier=1, attractorName, name, ref=null, rotationAxis, rotationSpeed} = props;
+    const isSaturn = props.isSaturn === true;
     const initialised = useRef(false);
     const internalRef = useRef<RapierRigidBody | null>(null);
     const tangentialSpeed = useRef(0);
     const initialVelocityKick = useRef(false);
-    const celestialReady = useReady(CelestialReady)
+    const celestialModel = useModel(CelestialModel)
     const orbiterRef = ref || internalRef;
     
     useFrame(() => {
         if (!attractor || initialised.current || !orbiterRef.current || !attractor.current) return;
 
-        if (!celestialReady[attractorName]) {
-            console.log("oops, " + attractorName + " is not ready")
+        if (!celestialModel[attractorName]) {
+            console.log("oops, " + attractorName + " is not Model")
             return
         };
 
@@ -58,7 +74,7 @@ export default function Orbiter({geometry, material, axis, distanceAU, attractor
             true
         );
 
-        CelestialReady.setBodyReady(name)
+        CelestialModel.setBodyModel(name)
         initialised.current = true
     })
 
@@ -105,18 +121,31 @@ export default function Orbiter({geometry, material, axis, distanceAU, attractor
     })
 
     return (
+        <>
         <RigidBody type="dynamic" canSleep={false} ref={orbiterRef} colliders={false} angularDamping={0}>
-            <mesh geometry={geometry} material={material} rotation={axis} scale={SCALE_CONSTS.bodyScale * 2 * scale}/>
-            <primitive 
+            {isSaturn && 
+            <>
+                <mesh geometry={props.geometry[0]} material={props.material[0]} rotation={axis} scale={SCALE_CONSTS.bodyScale * 2 * scale}/>
+                <mesh geometry={props.geometry[1]} material={props.material[1]} rotation={axis} scale={SCALE_CONSTS.bodyScale * 2 * scale}/>
+                <CylinderCollider args={[2, colliderRadius*2.3]} rotation={axis}/>
+            </>
+            }
+            {!isSaturn &&
+            <>
+                <mesh geometry={props.geometry} material={props.material} rotation={axis} scale={SCALE_CONSTS.bodyScale * 2 * scale}/>
+            </>
+            }
+            <BallCollider args={[colliderRadius]} mass={mass} rotation={axis}/>
+            {/* <primitive 
                 object={new ArrowHelper(
                     rotationAxis.normalize(), // Direction (matches rotationAxis)
                     new Vector3(0, 0, 0),               // Origin (center of planet)
                     1000,                                 // Length (make it larger than planet radius)
                     0xff0000                            // Colour
                 )} 
-                />
-            <BallCollider args={[colliderRadius]} mass={mass} />
+                /> */}
         </RigidBody>
+        </>
     )
 
 }

@@ -4,6 +4,7 @@ export function Skybox() {
   return (
     <Environment
       background
+      blur={0.03}
       files={[
         '/skybox/px.png',
         '/skybox/nx.png',

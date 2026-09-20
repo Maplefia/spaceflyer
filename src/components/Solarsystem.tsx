@@ -10,7 +10,7 @@ Title: Solar system [REAL SCALE] 2k textures
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import type { GLTF } from 'three-stdlib'
-import { RigidBody, BallCollider, RapierRigidBody, useFixedJoint } from '@react-three/rapier'
+import { RigidBody, BallCollider, RapierRigidBody } from '@react-three/rapier'
 import Orbiter from './Orbiter'
 import { useRef } from 'react'
 
@@ -59,9 +59,7 @@ export default function Solarsystem(props: React.ComponentProps<'group'>) {
   const sunRef = useRef<RapierRigidBody| null> (null);
   const saturnRef = useRef<RapierRigidBody| null> (null);
   const earthRef = useRef<RapierRigidBody| null> (null);
-  const saturnRingRef = useRef<RapierRigidBody| null> (null);
 
-  // const joint = useFixedJoint(saturnRef,saturnRingRef,{collideConnected: false})
 
 
   return (
@@ -158,8 +156,8 @@ export default function Solarsystem(props: React.ComponentProps<'group'>) {
         colliderRadius={98}
       />
       <Orbiter
-        geometry={nodes.Object_14.geometry}
-        material={materials.Saturn}
+        geometry={[nodes.Object_14.geometry, nodes.Object_32.geometry]}
+        material={[materials.Saturn, materials.SaturnRing]}
         axis={[0.466526, 0, 0]}
         distanceAU={9.54}
         attractor={sunRef}
@@ -170,22 +168,8 @@ export default function Solarsystem(props: React.ComponentProps<'group'>) {
         ref={saturnRef}
         rotationAxis={new THREE.Vector3(0, 0.89299768, 0.45006453)}
         rotationSpeed={1.71e-4}
-        colliderRadius={1} //85
-      />
-      <Orbiter
-        geometry={nodes.Object_32.geometry}
-        material={materials.SaturnRing}
-        axis={[0.466526, 0, 0]}  // rings lie in orbital plane
-        distanceAU={0.00001}
-        ref={saturnRingRef}
-        attractor={saturnRef}
-        orbitalPeriod={0.00142}  // in Earth years
-        mass={1.5e19}  // optional, tiny
-        attractorName='Saturn'
-        name='SaturnRings'
-        rotationAxis={new THREE.Vector3(0, 0.89299768, 0.45006453)}
-        rotationSpeed={1.71e-4}  // optional slow spin for visual effect
-        colliderRadius={1}
+        colliderRadius={85} 
+        isSaturn
       />
       <Orbiter
         geometry={nodes.Object_16.geometry}

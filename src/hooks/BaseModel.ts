@@ -1,4 +1,4 @@
-export abstract class BaseReady<T> {
+export abstract class BaseModel<T> {
     private state: T
     private listeners: Set<() => void> = new Set()
 

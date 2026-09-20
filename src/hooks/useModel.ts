@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react"
-import { BaseReady } from "./BaseReady"
+import { BaseModel } from "./BaseModel"
 
-export function useReady<T>(model: BaseReady<T>): T {
+export function useModel<T>(model: BaseModel<T>): T {
     const [state, setState] = useState<T>(model.getState())
 
     useEffect(() => {

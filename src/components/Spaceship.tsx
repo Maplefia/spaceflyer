@@ -12,6 +12,8 @@ import { useRef, useEffect } from 'react'
 import { useGLTF } from '@react-three/drei'
 import type { GLTF } from 'three-stdlib'
 import { useFrame } from '@react-three/fiber'
+import { useModel } from '../hooks/useModel'
+import ShipStats from '../hooks/ShipStats'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -31,6 +33,7 @@ export default function Spaceship(props: React.ComponentProps<'group'>) {
   const maxSpeed = 100.0; // units per second (cap)
   const rotationSpeed = 1.5; // radians per second
   const keys = useRef<{ [key: string]: boolean }>({})  
+  const shipStats = useModel(ShipStats)
 
   const handleKeyDown = (e: KeyboardEvent) => (keys.current[e.key.toLowerCase()] = true)
   const handleKeyUp = (e: KeyboardEvent) => (keys.current[e.key.toLowerCase()] = false)
@@ -64,6 +67,8 @@ export default function Spaceship(props: React.ComponentProps<'group'>) {
     } else if (keys.current['e']) {
       velocityRef.current = Math.max(velocityRef.current - deceleration * delta, 0);
     }
+    ShipStats.setVelocity(velocityRef.current)
+
 
     // Apply velocity to movement
     if (velocityRef.current > 0) {
@@ -71,6 +76,7 @@ export default function Spaceship(props: React.ComponentProps<'group'>) {
       forward.applyQuaternion(ship.quaternion)
       forward.multiplyScalar(velocityRef.current * delta)
       ship.position.add(forward)
+      ShipStats.setPosition(ship.position.clone())
     }
     
     // // Log position occasionally
@@ -89,7 +95,7 @@ export default function Spaceship(props: React.ComponentProps<'group'>) {
   },[])
 
   return (
-    <group name="Ship" {...props} dispose={null} ref={shipRef} position={[0, 120, 480 * 9.54]}>
+    <group name="Ship" {...props} dispose={null} ref={shipRef} position={ShipStats.getState().Position}>
       <mesh geometry={nodes.Starship_Material003_0.geometry} material={materials['Material.003']} scale={0.01} />
     </group>
   )
